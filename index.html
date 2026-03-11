@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي حرف الجر عن - مدرسة المعرفة</title>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f9f9f9; text-align: center; padding: 20px; }
+        .card { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); border-top: 10px solid #ce1126; }
+        .flag { width: 100px; margin-bottom: 10px; }
+        h1 { color: #ce1126; margin: 10px 0; font-size: 24px; }
+        .author { color: #555; font-weight: bold; margin-bottom: 20px; border-bottom: 1px solid #eee; pb: 10px; }
+        input[type="text"] { padding: 12px; width: 85%; border: 2px solid #ce1126; border-radius: 8px; margin-bottom: 20px; font-size: 16px; text-align: center; }
+        .question { font-size: 20px; margin-bottom: 20px; color: #333; background: #fff5f5; padding: 15px; border-radius: 8px; }
+        .options button { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ce1126; border-radius: 8px; background: white; color: #ce1126; cursor: pointer; font-size: 17px; transition: 0.3s; }
+        .options button:hover { background: #ce1126; color: white; }
+        .feedback { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-size: 15px; }
+        .correct { background: #d4edda; color: #155724; }
+        .wrong { background: #f8d7da; color: #721c24; }
+        .hidden { display: none; }
+        .btn-action { padding: 10px 25px; background: #ce1126; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 18px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- علم البحرين SVG -->
+    <svg class="flag" viewBox="0 0 28 18">
+        <rect width="28" height="18" fill="#ce1126"/>
+        <polygon points="0,0 7,0 10,1.8 7,3.6 10,5.4 7,7.2 10,9 7,10.8 10,12.6 7,14.4 10,16.2 7,18 0,18" fill="white"/>
+    </svg>
+    
+    <h1>تحدي طالبات مدرسة المعرفة الثانوية</h1>
+    <p class="author">إعداد: أ. سوزان كليب</p>
+    
+    <div id="start-screen">
+        <p>أهلاً بكِ في تحدي (معاني حرف الجر عن)</p>
+        <input type="text" id="student-name" placeholder="اكتبي اسمكِ الثلاثي هنا">
+        <br>
+        <button class="btn-action" onclick="startGame()">ابدئي التحدي</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="q-info" style="color: #666; font-size: 14px; margin-bottom: 10px;"></div>
+        <div class="question" id="q-text"></div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback"></div>
+        <button id="next-btn" class="hidden btn-action" onclick="nextQuestion()">السؤال التالي</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2 id="final-msg"></h2>
+        <p id="score-details"></p>
+        <button class="btn-action" style="background: #2c3e50;" onclick="saveResult()">تحميل النتيجة لإرسالها للمعلمة</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "ما معنى (عن) في: 'أبحرَتِ السفينةُ عن الشاطئِ'؟", options: ["البعد والفصل حساً", "مصدر الشيء", "موضوع الكلام"], correct: 0, hint: "السفينة والشاطئ أشياء مادية انفصلت حساً." },
+        { q: "ما معنى (عن) في: 'ترفّعَتِ النفسُ عن الدنايا'؟", options: ["الحال", "البعد والفصل معنىً", "مصدر الشيء"], correct: 1, hint: "الترفع انفصال معنوي عن السلوكيات السيئة." },
+        { q: "ما معنى (عن) في: 'رويتُ الحكايةَ عن جدّي'؟", options: ["مصدر الشيء", "موضوع الكلام", "الحال"], correct: 0, hint: "الجد هو المصدر الذي خرجت منه الحكاية." },
+        { q: "ما معنى (عن) في: 'سأبحثُ في الكتابِ عن تاريخِ البحرينِ'؟", options: ["البعد والفصل", "موضوع الكلام", "الحال"], correct: 1, hint: "البحث يدور حول موضوع معين وهو التاريخ." },
+        { q: "ما معنى (عن) في: 'تكلمتُ عن ثقةٍ بالنفسِ'؟", options: ["مصدر الشيء", "الحال", "البعد والفصل"], correct: 2, hint: "تبين الحالة أو الهيئة التي تم فيها الكلام." }
+    ];
+
+    let current = 0, score = 0, sName = "";
+
+    function startGame() {
+        sName = document.getElementById('student-name').value;
+        if (!sName) { alert("لطفاً، اكتبي اسمكِ"); return; }
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQ();
+    }
+
+    function showQ() {
+        const q = questions[current];
+        document.getElementById('q-info').innerText = `تحدي ${current + 1} من ${questions.length}`;
+        document.getElementById('q-text').innerText = q.q;
+        const optDiv = document.getElementById('options');
+        optDiv.innerHTML = "";
+        q.options.forEach((o, i) => {
+            const btn = document.createElement('button');
+            btn.innerText = o;
+            btn.onclick = () => check(i);
+            optDiv.appendChild(btn);
+        });
+        document.getElementById('feedback').style.display = 'none';
+        document.getElementById('next-btn').classList.add('hidden');
+    }
+
+    function check(idx) {
+        const q = questions[current];
+        const f = document.getElementById('feedback');
+        f.style.display = 'block';
+        if (idx === q.correct) {
+            score++;
+            f.innerText = "أحسنتِ! إجابة صحيحة متميزة.";
+            f.className = "feedback correct";
+        } else {
+            f.innerText = "إجابة غير دقيقة. الشرح: " + q.hint;
+            f.className = "feedback wrong";
+        }
+        document.getElementById('next-btn').classList.remove('hidden');
+        Array.from(document.querySelectorAll('.options button')).forEach(b => b.disabled = true);
+    }
+
+    function nextQuestion() {
+        current++;
+        if (current < questions.length) showQ(); else showResult();
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        let msg = score >= 4 ? `رائعة يا ${sName}! أنتِ فخر لمدرسة المعرفة.` : `محاولة جيدة يا ${sName}، راجعي معاني حروف الجر لمزيد من الإتقان.`;
+        document.getElementById('final-msg').innerText = msg;
+        document.getElementById('score-details').innerText = `أجبتِ على ${score} من أصل ${questions.length} أسئلة.`;
+    }
+
+    function saveResult() {
+        const data = `الاسم: ${sName}\nالتحدي: حرف الجر عن\nالنتيجة: ${score}/${questions.length}\nإعداد: أ. سوزان كليب`;
+        const blob = new Blob([data], {type: 'text/plain'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `نتيجة_${sName}_عن.txt`;
+        link.click();
+    }
+</script>
+</body>
+</html>
